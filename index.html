@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>SA_AI - Personal AI</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:#f4f7fb;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header{
+ padding:22px 18px;background:#17243a;
+ display:flex;justify-content:space-between;align-items:center;
+ position:sticky;top:0;z-index:10;
+}
+.logo{font-size:23px;font-weight:800;color:#70b7ff}
+.status{font-size:12px;color:#aabbd0}
+main{padding:20px 16px 95px;max-width:700px;margin:auto}
+h1{font-size:27px;margin:8px 0}
+p{color:#b8c5d6;line-height:1.5}
+.card{
+ background:#1b2a40;border:1px solid #30435e;
+ padding:17px;border-radius:16px;margin:15px 0;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{
+ background:#20334d;border:1px solid #39516f;
+ padding:17px 12px;border-radius:14px;text-align:left;
+ color:white;font-size:15px;min-height:95px;
+}
+.tile span{display:block;font-size:25px;margin-bottom:9px}
+button{
+ background:#3185e8;color:white;border:0;
+ padding:13px 16px;border-radius:11px;
+ font-size:15px;font-weight:600;cursor:pointer;
+}
+button.secondary{background:#30435e}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #52647b;background:#101827;
+ color:white;font-size:16px;margin:8px 0;
+}
+#map{height:430px;border-radius:14px;z-index:1}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#17243a;border-top:1px solid #34445b;
+ display:flex;justify-content:space-around;
+ padding:10px 3px max(10px,env(safe-area-inset-bottom));
+ z-index:20;
+}
+nav button{
+ background:transparent;color:#c5d1df;
+ padding:9px 5px;font-size:12px;flex:1;
+}
+nav button.active{color:#70b7ff}
+.page{display:none}
+.page.active{display:block}
+.small{font-size:12px;color:#aabbd0}
+#answer{white-space:pre-wrap;line-height:1.5}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">✦ SA_AI</div>
+ <div class="status">Personal AI · v1.0</div>
+</header>
+
+<main>
+<section id="home" class="page active">
+ <h1>Hello, Abhi! 👋</h1>
+ <p>Your personal assistant. Learn, explore and create.</p>
+
+ <div class="card">
+  <h3>What would you like to do?</h3>
+  <div class="grid">
+   <button class="tile" onclick="showPage('map')">
+    <span>🌍</span>World map
+   </button>
+   <button class="tile" onclick="showPage('chat')">
+    <span>🤖</span>AI assistant
+   </button>
+   <button class="tile" onclick="showPage('youtube')">
+    <span>🎬</span>YouTube ideas
+   </button>
+   <button class="tile" onclick="showPage('profile')">
+    <span>👤</span>My profile
+   </button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>My AI project</h3>
+  <p>Version 1.0 is your first working prototype. More features will come later.</p>
+ </div>
+</section>
+
+<section id="map" class="page">
+ <h1>🌍 Explore the world</h1>
+ <p>Explore countries and places. Zoom and move around the map.</p>
+ <div class="card">
+  <button onclick="findLocation()">📍 Find my location</button>
+  <p id="locationStatus" class="small">
+   Your location is not being accessed.
+  </p>
+  <div id="worldMap"></div>
+  <p class="small">
+   Map data © OpenStreetMap contributors. Location is requested only when you tap the button.
+  </p>
+ </div>
+</section>
+
+<section id="chat" class="page">
+ <h1>🤖 AI Assistant</h1>
+ <p>This is a demonstration chat. A real AI model has not been connected yet.</p>
+ <div class="card">
+  <label for="question">What do you want help with?</label>
+  <input id="question" placeholder="Ask something...">
+  <button onclick="demoReply()">Send</button>
+  <div id="answer" class="card">
+   Your demonstration response will appear here.
+  </div>
+ </div>
+</section>
+
+<section id="youtube" class="page">
+ <h1>🎬 YouTube assistant</h1>
+ <div class="card">
+  <h3>Content ideas</h3>
+  <p>Our future YouTube module will help with video ideas, titles, SEO, thumbnails and audience research.</p>
+  <p>Current status: Coming soon.</p>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h1>👤 My profile</h1>
+ <div class="card">
+  <h3>Abhi</h3>
+  <p>Owner of SA_AI</p>
+  <p>App version: 1.0</p>
+ </div>
+ <div class="card">
+  <h3>🔒 Privacy</h3>
+  <p>SA_AI does not continuously track your location. Your browser asks for permission when you tap Find my location.</p>
+  <p>This prototype does not save your precise location.</p>
+ </div>
+</section>
+</main>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">🏠<br>Home</button>
+ <button onclick="showPage('map',this)">🌍<br>Map</button>
+ <button onclick="showPage('chat',this)">🤖<br>Assistant</button>
+ <button onclick="showPage('profile',this)">👤<br>Profile</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map=null;
+let marker=null;
+
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(button) button.classList.add('active');
+ if(id==='map'){
+  if(!map){
+   map=L.map('worldMap').setView([20,0],2);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,
+    attribution:'&copy; OpenStreetMap contributors'
+   }).addTo(map);
+  }
+  setTimeout(()=>map.invalidateSize(),150);
+ }
+}
+
+function findLocation(){
+ const status=document.getElementById('locationStatus');
+ if(!navigator.geolocation){
+  status.textContent='Location is not supported by this browser.';
+  return;
+ }
+ status.textContent='Waiting for your location permission...';
+ navigator.geolocation.getCurrentPosition(
+  position=>{
+   const lat=position.coords.latitude;
+   const lon=position.coords.longitude;
+   map.setView([lat,lon],13);
+   if(marker) map.removeLayer(marker);
+   marker=L.marker([lat,lon]).addTo(map)
+    .bindPopup('Your current location').openPopup();
+   status.textContent='Your location was found. It is not saved by this prototype.';
+  },
+  error=>{
+   status.textContent='Location unavailable or permission denied. Check your browser settings and try again.';
+  },
+  {enableHighAccuracy:false,timeout:15000,maximumAge:60000}
+ );
+}
+
+function demoReply(){
+ const q=document.getElementById('question').value.trim();
+ const a=document.getElementById('answer');
+ if(!q){a.textContent='Please type a question first.';return;}
+ a.textContent='This is only a demo. The real AI brain is not connected yet. Your question was: "'+q+'". We will connect an AI model in a later stage.';
+}
+</script>
+</body>
+</html>
