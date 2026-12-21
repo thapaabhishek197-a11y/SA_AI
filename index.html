@@ -211,6 +211,7 @@ function findLocation(){
 
 
 
+
 async function demoReply(){
   const q = document.getElementById('question').value.trim();
   const a = document.getElementById('answer');
@@ -219,6 +220,32 @@ async function demoReply(){
     a.textContent = 'Please enter a question.';
     return;
   }
+
+  a.textContent = 'SA_AI is thinking...';
+
+  try {
+    const r = await fetch(
+      'https://sa-ai-brain.thapaabhishek197.workers.dev/',
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: q})
+      }
+    );
+
+    const data = await r.json();
+
+    if (!r.ok) {
+      throw new Error(data.error || 'Gemini request failed');
+    }
+
+    a.textContent = data.reply || 'No answer received.';
+
+  } catch (error) {
+    a.textContent = 'Error: ' + error.message;
+  }
+}
+
 
   a.textContent = 'SA_AI is thinking...';
 
