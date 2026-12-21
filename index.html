@@ -208,7 +208,45 @@ function findLocation(){
  );
 }
 
-function demoReply(){
+
+async function demoReply() {
+  const q = document.getElementById('question').value.trim();
+  const a = document.getElementById('answer');
+
+  if (!q) {
+    a.textContent = 'Please type a question first.';
+    return;
+  }
+
+  a.textContent = 'SA_AI is thinking...';
+
+  try {
+    const response = await fetch(
+      'https://sa-ai-brain.thapaabhishek197.workers.dev/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: q
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'AI request failed');
+    }
+
+    a.textContent = data.reply || 'No response received.';
+
+  } catch (error) {
+    a.textContent = 'Connection problem: ' + error.message;
+  }
+}
+
  const q=document.getElementById('question').value.trim();
  const a=document.getElementById('answer');
  if(!q){a.textContent='Please type a question first.';return;}
